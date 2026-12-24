@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AHC Cause List Extractor — Allahabad High Court Counsel Case Finder</title>
+<meta name="description" content="Extract cases of Shams Uz Zaman and Fakhr Uz Zaman from Allahabad High Court cause list PDFs with independent verification.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%230b2a4a%22%20stroke%3D%22%23b8923a%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M32%2014v34M18%2022h28M20%2048h24%22%20stroke%3D%22%23f4d58d%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M18%2022l-7%2014h14zM46%2022l-7%2014h14z%22%20fill%3D%22none%22%20stroke%3D%22%23f4d58d%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E%0A">
+<style>
+:root {
+  --navy: #0b2a4a;
+  --navy-2: #123b66;
+  --blue: #1d5fa8;
+  --blue-light: #e8f0fa;
+  --gold: #b8923a;
+  --ink: #1b2430;
+  --muted: #5d6b7c;
+  --line: #d9e1ea;
+  --bg: #f3f6fa;
+  --white: #ffffff;
+  --ok: #1a7f4b;
+  --ok-bg: #e3f5ea;
+  --warn: #a35d00;
+  --warn-bg: #fff3df;
+  --danger: #b42318;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(11, 42, 74, .06), 0 4px 16px rgba(11, 42, 74, .06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.45; font-size: 14px; }
+.container { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.link { color: var(--blue); text-decoration: underline; cursor: pointer; }
+
+/* Header */
+.app-header { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, #1a4f85 100%); color: #fff; border-bottom: 4px solid var(--gold); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 20px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand-emblem { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.1); border: 2px solid var(--gold); display: grid; place-items: center; font-size: 24px; color: #f4d58d; }
+.brand-title { margin: 0; font-family: Merriweather, Georgia, serif; font-size: 24px; letter-spacing: .3px; }
+.brand-subtitle { margin: 2px 0 0; color: #cfe0f5; font-size: 13px; }
+.header-right { text-align: right; }
+.target-chips { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.chip { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+.chip i { color: #f4d58d; margin-right: 4px; }
+.credit { margin: 8px 0 0; font-size: 12px; color: #cfe0f5; }
+
+/* Cards */
+.card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-top: 20px; }
+.upload-card { padding: 20px; }
+.dropzone { border: 2px dashed #9fb6d1; border-radius: var(--radius); background: var(--blue-light); padding: 40px 20px; text-align: center; cursor: pointer; transition: all .15s; outline: none; }
+.dropzone:hover, .dropzone:focus, .dropzone.drag { border-color: var(--blue); background: #dce9f8; }
+.dz-icon { font-size: 44px; color: var(--blue); }
+.dz-title { margin: 10px 0 6px; font-size: 18px; color: var(--navy); }
+.dz-sub { margin: 0 auto; max-width: 720px; color: var(--muted); }
+.file-meta { margin-top: 14px; display: inline-flex; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--line); padding: 8px 14px; border-radius: 8px; font-size: 13px; }
+.file-meta i { color: var(--danger); }
+.upload-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 12px; }
+.opt { color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.btn-row { display: flex; gap: 8px; }
+
+.btn { border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; transition: background .15s; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:not(:disabled):hover { background: #174d89; }
+.btn-ghost { background: transparent; color: var(--navy); border-color: var(--line); }
+.btn-ghost:hover { background: var(--blue-light); }
+.btn-outline { background: #fff; color: var(--navy); border-color: #b9c9db; }
+.btn-outline:hover { background: var(--blue-light); }
+.text-input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; color: var(--ink); background: #fff; }
+.counsel-card { padding: 16px 20px 18px; }
+.counsel-form { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(240px, 1.5fr) auto; align-items: end; gap: 10px; margin-top: 12px; }
+.counsel-form label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.profile-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.profile { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; background: #fbfcfe; min-width: 250px; }
+.profile.active { border-color: #9fb6d1; background: var(--blue-light); }
+.profile-copy { flex: 1; min-width: 0; }
+.profile-name { display: block; color: var(--navy); font-weight: 700; }
+.profile-aliases { display: block; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.profile-actions button { border: 0; background: transparent; color: var(--blue); cursor: pointer; padding: 4px; }
+.form-error { color: var(--danger); margin: 10px 0 0; font-size: 12px; font-weight: 600; }
+
+/* Dashboard */
+.dashboard { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 20px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px; }
+.stat-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+.stat-value { font-size: 26px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+.stat-value.small { font-size: 18px; }
+.stat-value.accent { color: var(--blue); }
+.stat-value.ok { color: var(--ok); }
+.stat-value.warn { color: var(--warn); }
+.progress-stat { grid-column: 1 / -1; }
+.progress-head { display: flex; justify-content: space-between; align-items: baseline; }
+.progress { height: 12px; background: #e6edf5; border-radius: 999px; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--blue), #3f8ad8); width: 0; transition: width .2s; }
+.progress-foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+
+/* Pipeline */
+.pipeline { margin-top: 14px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 16px; }
+.pipeline ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.pipeline li { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.pipeline li i { font-size: 8px; color: #c8d3df; }
+.pipeline li.active { color: var(--blue); font-weight: 600; }
+.pipeline li.active i { color: var(--blue); animation: pulse 1s infinite; }
+.pipeline li.done { color: var(--ok); }
+.pipeline li.done i { color: var(--ok); }
+@keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
+
+/* Results */
+.results-card { padding: 16px 20px 20px; }
+.results-toolbar { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.section-title { margin: 0; font-size: 18px; color: var(--navy); display: flex; align-items: center; gap: 10px; }
+.count-badge { background: var(--navy); color: #fff; border-radius: 999px; font-size: 12px; padding: 2px 10px; }
+.toolbar-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.search-box { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: #fff; }
+.search-box input { border: 0; outline: 0; padding: 8px 0; min-width: 220px; font-family: inherit; font-size: 13px; }
+.select { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink); max-width: 220px; }
+.export-row { display: flex; gap: 8px; align-items: center; margin: 14px 0; flex-wrap: wrap; }
+.legend { margin-left: auto; color: var(--muted); font-size: 12px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.badge-ok { background: var(--ok-bg); color: var(--ok); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.results-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.results-table th { background: var(--navy); color: #fff; text-align: left; padding: 10px 12px; font-weight: 600; white-space: nowrap; position: sticky; top: 0; }
+.results-table th.sortable { cursor: pointer; user-select: none; }
+.results-table th i { opacity: .55; margin-left: 4px; }
+.results-table th.sorted i { opacity: 1; color: #f4d58d; }
+.results-table td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.results-table tbody tr:nth-child(even) { background: #f8fafc; }
+.results-table tbody tr:hover { background: var(--blue-light); }
+.results-table tr.needs td:first-child { box-shadow: inset 4px 0 0 var(--warn); }
+.results-table tr.verified td:first-child { box-shadow: inset 4px 0 0 var(--ok); }
+.case-no { font-weight: 600; color: var(--navy); font-variant-numeric: tabular-nums; }
+.sub { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.classification { font-weight: 700; letter-spacing: .2px; }
+.classification-fresh { color: var(--blue); }
+.classification-unlisted { color: var(--warn); }
+.classification-regular { color: var(--muted); }
+.flag-list { margin: 4px 0 0; padding-left: 16px; color: var(--warn); font-size: 11.5px; }
+.flag-list.info { color: var(--muted); }
+.btn-src { background: #fff; border: 1px solid #b9c9db; color: var(--navy); border-radius: 6px; padding: 5px 9px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.btn-src:hover { background: var(--blue-light); }
+.nv { color: var(--warn); font-weight: 600; font-style: italic; }
+.empty-state { text-align: center; padding: 40px; color: var(--muted); }
+.empty-state i { font-size: 36px; }
+
+.log { background: #0f1b2a; color: #cde3ff; padding: 14px; border-radius: 0 0 var(--radius) var(--radius); font-size: 12px; max-height: 320px; overflow: auto; margin: 0; white-space: pre-wrap; }
+#log-section .results-toolbar { padding: 12px 16px; }
+
+/* Modal viewer */
+.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(11,42,74,.6); }
+.modal-panel { position: relative; width: min(1400px, 96vw); height: 92vh; background: #fff; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--blue-light); }
+.modal-head h3 { margin: 0; color: var(--navy); font-size: 16px; }
+.modal-actions { display: flex; gap: 4px; align-items: center; }
+.pageno { font-weight: 700; color: var(--navy); min-width: 110px; text-align: center; font-size: 13px; }
+.modal-body { flex: 1; display: grid; grid-template-columns: 340px 1fr; min-height: 0; }
+.viewer-side { border-right: 1px solid var(--line); padding: 14px; overflow: auto; background: #fbfcfe; }
+.viewer-side h4 { margin: 10px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+.viewer-side dl { margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 4px 8px; font-size: 12.5px; }
+.viewer-side dt { color: var(--muted); }
+.viewer-side dd { margin: 0; font-weight: 600; color: var(--ink); word-break: break-word; }
+.checks { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+.checks li { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; }
+.checks li.pass i { color: var(--ok); }
+.checks li.fail i { color: var(--danger); }
+.raw { background: #0f1b2a; color: #cde3ff; font-size: 11px; padding: 10px; border-radius: 6px; white-space: pre-wrap; max-height: 260px; overflow: auto; }
+.correction-form { display: grid; gap: 8px; }
+.correction-form label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.correction-form .btn { justify-content: center; }
+.viewer-canvas-wrap { overflow: auto; background: #5d6b7c; position: relative; display: flex; justify-content: center; align-items: flex-start; padding: 16px; }
+.viewer-canvas-wrap canvas { background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,.4); }
+.highlights { position: absolute; pointer-events: none; }
+.hl { position: absolute; background: rgba(255, 213, 0, .45); outline: 2px solid rgba(230, 160, 0, .9); border-radius: 2px; }
+.hl.hl-entry { background: rgba(29, 95, 168, .10); outline: 2px dashed rgba(29, 95, 168, .8); }
+
+/* Footer */
+.app-footer { margin-top: 36px; padding: 22px 0 30px; border-top: 1px solid var(--line); color: var(--muted); }
+.app-footer p { margin: 4px 0; }
+
+@media (max-width: 1100px) { .dashboard { grid-template-columns: repeat(3, 1fr); } .modal-body { grid-template-columns: 1fr; } .viewer-side { display: none; } }
+@media (max-width: 640px) { .dashboard { grid-template-columns: repeat(2, 1fr); } .header-right { text-align: left; } .target-chips { justify-content: flex-start; } }
+
+/* Print */
+@media print {
+  body { background: #fff; font-size: 11px; }
+  .app-header { background: #fff !important; color: #000; border-bottom: 2px solid #000; -webkit-print-color-adjust: exact; }
+  .brand-emblem, .target-chips, .upload-card, .pipeline, .toolbar-right, .export-row, .no-print, .app-footer .small, #log-section, .modal { display: none !important; }
+  .brand-title, .brand-subtitle, .credit { color: #000 !important; }
+  .dashboard { grid-template-columns: repeat(6, 1fr); }
+  .card, .stat { box-shadow: none; }
+  .results-table th { background: #eee !important; color: #000 !important; position: static; }
+  .results-table th:last-child, .results-table td:last-child { display: none; }
+  .table-wrap { overflow: visible; border: 0; }
+}
+
+</style>
+</head>
+<body>
+<header id="app-header" class="app-header">
+  <div class="container header-inner">
+    <div class="brand">
+      <div class="brand-emblem"><i class="fas fa-scale-balanced"></i></div>
+      <div>
+        <h1 class="brand-title">AHC Cause List Extractor</h1>
+        <p class="brand-subtitle">Allahabad High Court — Counsel Case Finder</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="target-chips" class="target-chips" aria-label="Counsel being searched"></div>
+      <p class="credit">Developed by <strong>Adv. Yash Tyagi</strong></p>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="main">
+
+  <section id="counsel-section" class="card counsel-card">
+    <div class="results-toolbar"><div><h2 class="section-title"><i class="fas fa-user-tie"></i> Counsel profiles</h2><p class="muted small">Add any advocate, aliases, and select multiple profiles. Matching still uses the guarded counsel-column and verification pipeline.</p></div></div>
+    <div class="counsel-form"><label>Advocate name <input id="counsel-name" class="text-input" type="text" placeholder="e.g. Shams Uz Zaman"></label><label>Aliases <input id="counsel-aliases" class="text-input" type="text" placeholder="Comma-separated spellings or OCR forms"></label><button id="btn-save-counsel" class="btn btn-primary"><i class="fas fa-save"></i> Save profile</button></div>
+    <div id="counsel-profiles" class="profile-list"></div><p id="counsel-error" class="form-error hidden"></p>
+  </section>
+
+  <!-- Upload -->
+  <section id="upload-section" class="card upload-card">
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload cause list PDF">
+      <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+      <div class="dz-icon"><i class="fas fa-file-pdf"></i></div>
+      <h2 class="dz-title">Drop the Allahabad High Court Cause List PDF here</h2>
+      <p class="dz-sub">or <span class="link">click to browse</span>. Supports very large combined cause lists (2,000–3,000+ pages). Processing happens entirely in your browser — the PDF is never uploaded to any server.</p>
+      <div id="file-meta" class="file-meta hidden"></div>
+    </div>
+    <div class="upload-actions">
+      <label class="opt"><input type="checkbox" id="opt-ocr" checked> Automatic OCR fallback for pages without a usable text layer <span class="muted">(slower; uses Tesseract.js)</span></label>
+      <div class="btn-row">
+        <button id="btn-start" class="btn btn-primary" disabled><i class="fas fa-play"></i> Start Extraction</button>
+        <button id="btn-cancel" class="btn btn-ghost hidden"><i class="fas fa-stop"></i> Cancel</button>
+        <button id="btn-reset" class="btn btn-ghost hidden"><i class="fas fa-rotate-left"></i> New PDF</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashboard" class="dashboard hidden" aria-live="polite">
+    <article class="stat"><span class="stat-label">Total PDF Pages</span><span class="stat-value" id="st-total">0</span></article>
+    <article class="stat"><span class="stat-label">Pages Processed</span><span class="stat-value" id="st-processed">0</span></article>
+    <article class="stat"><span class="stat-label">Matches Found</span><span class="stat-value accent" id="st-matches">0</span></article>
+    <article class="stat"><span class="stat-label">Verified Matches</span><span class="stat-value ok" id="st-verified">0</span></article>
+    <article class="stat"><span class="stat-label">Needs Verification</span><span class="stat-value warn" id="st-ambiguous">0</span></article>
+    <article class="stat"><span class="stat-label">OCR Pages</span><span class="stat-value" id="st-ocr">0</span></article>
+    <article class="stat"><span class="stat-label">Duplicates Merged</span><span class="stat-value" id="st-duplicates">0</span></article>
+    <article class="stat"><span class="stat-label">Unreadable Pages</span><span class="stat-value warn" id="st-unreadable">0</span></article>
+    <article class="stat"><span class="stat-label">Fresh / Unlisted</span><span class="stat-value accent" id="st-classified">0</span></article>
+    <article class="stat progress-stat">
+      <div class="progress-head"><span class="stat-label" id="st-stage">Idle</span><span class="stat-value small" id="st-pct">0%</span></div>
+      <div class="progress"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+      <div class="progress-foot"><span id="st-court">Current section: —</span><span id="st-eta"></span></div>
+    </article>
+  </section>
+
+  <!-- Pipeline status -->
+  <section id="pipeline" class="pipeline hidden">
+    <ol>
+      <li data-step="load"><i class="fas fa-circle"></i> PDF loaded</li>
+      <li data-step="extract"><i class="fas fa-circle"></i> Text / OCR</li>
+      <li data-step="sections"><i class="fas fa-circle"></i> Court &amp; Bench sections</li>
+      <li data-step="entries"><i class="fas fa-circle"></i> Case-entry detection</li>
+      <li data-step="counsel"><i class="fas fa-circle"></i> Counsel association</li>
+      <li data-step="dedup"><i class="fas fa-circle"></i> Duplicate removal</li>
+      <li data-step="verify"><i class="fas fa-circle"></i> Independent verification</li>
+      <li data-step="done"><i class="fas fa-circle"></i> Final results</li>
+    </ol>
+  </section>
+
+  <!-- Results -->
+  <section id="results-section" class="card results-card hidden">
+    <div class="results-toolbar">
+      <div class="toolbar-left">
+        <h2 class="section-title"><i class="fas fa-table-list"></i> Extracted Cases <span id="results-count" class="count-badge">0</span></h2>
+        <p id="results-note" class="muted small"></p>
+      </div>
+      <div class="toolbar-right">
+        <div class="search-box"><i class="fas fa-magnifying-glass"></i><input type="search" id="search-input" placeholder="Search case no., party, judge…"></div>
+        <select id="filter-court" class="select"><option value="">All Courts</option></select>
+        <select id="filter-type" class="select"><option value="">All Case Types</option></select>
+        <select id="filter-counsel" class="select"><option value="">Both Counsel</option></select>
+        <select id="filter-judge" class="select"><option value="">All Judges</option></select>
+        <select id="filter-status" class="select">
+          <option value="">All Statuses</option>
+          <option value="verified">Verified only</option>
+          <option value="needs-verification">Needs Verification only</option>
+        </select>
+      </div>
+    </div>
+    <div class="export-row">
+      <button id="btn-docx" class="btn btn-primary"><i class="fas fa-file-word"></i> Export Word report</button>
+      <button id="btn-print" class="btn btn-outline"><i class="fas fa-print"></i> Print</button>
+      <button id="btn-log" class="btn btn-outline"><i class="fas fa-clipboard-list"></i> Processing Log</button>
+      <span class="legend"><span class="badge badge-ok">Verified</span> counsel name and case entry independently re-confirmed from source text &nbsp; <span class="badge badge-warn">Needs Verification</span> one or more checks failed — inspect source page</span>
+    </div>
+    <div class="table-wrap">
+      <table id="results-table" class="results-table">
+        <thead>
+          <tr>
+            <th data-sort="courtNo" class="sortable">Court No. <i class="fas fa-sort"></i></th>
+            <th data-sort="sr" class="sortable">S.No. <i class="fas fa-sort"></i></th>
+            <th data-sort="caseType" class="sortable">Case Type / Class <i class="fas fa-sort"></i></th>
+            <th data-sort="caseNo" class="sortable">Case No. <i class="fas fa-sort"></i></th>
+            <th data-sort="counsel" class="sortable">Counsel Name <i class="fas fa-sort"></i></th>
+            <th data-sort="judge" class="sortable">Justice / Judge Name <i class="fas fa-sort"></i></th>
+            <th data-sort="verification" class="sortable">Verification <i class="fas fa-sort"></i></th>
+            <th class="no-print">Source</th>
+          </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+      </table>
+      <div id="empty-state" class="empty-state hidden"><i class="fas fa-folder-open"></i><p>No matching cases.</p></div>
+    </div>
+  </section>
+
+  <section id="log-section" class="card hidden">
+    <div class="results-toolbar"><h2 class="section-title"><i class="fas fa-clipboard-list"></i> Processing Log</h2><button id="btn-log-close" class="btn btn-ghost"><i class="fas fa-xmark"></i></button></div>
+    <pre id="log-output" class="log"></pre>
+  </section>
+</main>
+
+<!-- Source page viewer -->
+<div id="viewer" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel">
+    <header class="modal-head">
+      <div>
+        <h3 id="viewer-title">Source Page</h3>
+        <p id="viewer-sub" class="muted small"></p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="viewer-prev" title="Previous page"><i class="fas fa-chevron-left"></i></button>
+        <span id="viewer-pageno" class="pageno"></span>
+        <button class="btn btn-ghost" id="viewer-next" title="Next page"><i class="fas fa-chevron-right"></i></button>
+        <button class="btn btn-ghost" id="viewer-zoom-out" title="Zoom out"><i class="fas fa-magnifying-glass-minus"></i></button>
+        <button class="btn btn-ghost" id="viewer-zoom-in" title="Zoom in"><i class="fas fa-magnifying-glass-plus"></i></button>
+        <button class="btn btn-ghost" data-close title="Close"><i class="fas fa-xmark"></i></button>
+      </div>
+    </header>
+    <div class="modal-body">
+      <aside class="viewer-side">
+        <h4>Extracted Record</h4>
+        <dl id="viewer-record"></dl>
+        <h4>Verification Checks</h4>
+        <ul id="viewer-checks" class="checks"></ul>
+        <h4>Raw text of entry</h4>
+        <pre id="viewer-raw" class="raw"></pre>
+        <h4>Manual correction</h4>
+        <p class="muted small">Corrections are local review annotations and automatically remain Needs Verification.</p>
+        <div id="viewer-correction-form" class="correction-form">
+          <label>Case Type<input id="correction-case-type" class="text-input" type="text"></label>
+          <label>Case No.<input id="correction-case-no" class="text-input" type="text"></label>
+          <label>Party Name<input id="correction-party" class="text-input" type="text"></label>
+          <label>Justice/Judge<input id="correction-judge" class="text-input" type="text"></label>
+          <button id="btn-save-correction" class="btn btn-outline" type="button"><i class="fas fa-check"></i> Save correction</button>
+        </div>
+      </aside>
+      <div class="viewer-canvas-wrap" id="viewer-canvas-wrap">
+        <canvas id="viewer-canvas"></canvas>
+        <div id="viewer-highlights" class="highlights"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="app-footer">
+  <div class="container">
+    <p><strong>AHC Cause List Extractor</strong> · Developed by Adv. Yash Tyagi · All processing is performed locally in your browser.</p>
+    <p class="muted small">Results marked “Verified” have passed an independent second-pass check against the source PDF text. Always confirm with the official cause list before relying on any entry. This tool does not fabricate data; fields that cannot be determined are shown as “Needs Verification”.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs" type="module"></script>
+<script>
+/*
+ * AHC Cause List Extractor — Extraction Engine
+ * Developed by Adv. Yash Tyagi
+ *
+ * Pure, environment-independent module (works in browser & Node).
+ * Pipeline:
+ *   PDF text items (with coordinates)
+ *     → Line reconstruction (y-clustering)
+ *     → Page header/footer detection (Court No., Judges, Page N of M)
+ *     → Column detection (Sr.No / Case Detail / Party / Pet. Counsel / Resp. Counsel)
+ *     → Case-entry segmentation (by Sr.No. anchors, incl. "N.1 With" connected cases)
+ *     → Counsel association (ONLY tokens inside counsel columns of THAT entry)
+ *     → Field extraction
+ *     → Cross-page continuation + duplicate removal
+ *     → Independent verification pass (re-derived from raw text, different method)
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AHCEngine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ------------------------------------------------------------------
+  // Target counsel definitions
+  // ------------------------------------------------------------------
+  // Each target has a canonical label and a "skeleton" (letters only, lowercase)
+  // Matching is done on a normalised skeleton so capitalisation, spacing,
+  // hyphens, dots, line-breaks are irrelevant. Common OCR / transliteration
+  // variants are allowed via alternates. We match whole-name tokens only so
+  // "NAJAM UZ ZAMAN", "SAMIUZZAMAN", "NASIRUZZAMAN" are NOT matched.
+  const DEFAULT_TARGETS = [
+    {
+      id: 'shams',
+      label: 'Shams Uz Zaman',
+      // skeleton variants (letters only, lowercase)
+      skeletons: ['shamsuzzaman', 'shamsuzaman', 'shamsuzzama', 'shamsuzzamaan', 'shamsuzzmn',
+        'shamsuzzamam', 'shamsuzzeman', 'shamsuzzamn', 'shamshuzzaman', 'shamsuzzaman'],
+      // prefix that must begin the token sequence (prevents NAJAM UZ ZAMAN etc)
+      head: ['shams', 'shamsh', 'sams', 'shms'],
+      tail: ['zaman', 'zamaan', 'zama', 'zamn', 'zeman', 'zamam', 'zamanl'],
+      mid: ['uz', 'u', 'ul', 'uzz', 'us', 'oz']
+    },
+    {
+      id: 'fakhr',
+      label: 'Fakhr Uz Zaman',
+      skeletons: ['fakhruzzaman', 'fakhruzaman', 'fakhruzzamaan', 'fakharuzzaman', 'fakhruzzamn',
+        'fakhruzzeman', 'fakruzzaman', 'fakhruzzamam', 'fakhrzzaman', 'fakhruzzman', 'fakhruzzaman'],
+      head: ['fakhr', 'fakhar', 'fakr', 'fakhir', 'fakhur', 'fakher'],
+      tail: ['zaman', 'zamaan', 'zama', 'zamn', 'zeman', 'zamam'],
+      mid: ['uz', 'u', 'ul', 'uzz', 'us', 'oz']
+    }
+  ];
+  let TARGETS = DEFAULT_TARGETS.slice();
+
+  // Names that contain "uz zaman" but are NOT our targets — explicit reject list
+  // (safety belt; structural matching already excludes them)
+  const REJECT_SKELETONS = ['najamuzzaman', 'samiuzzaman', 'nasiruzzaman', 'shamsulzaman', 'badruzzaman',
+    'shamsulhasan', 'shamsulislam', 'shamsuddin', 'khairuzzaman', 'nooruzzaman', 'qamaruzzaman',
+    'ziauzzaman', 'shamsulhaq', 'fakhruddin', 'fakhrulislam', 'fakharulislam'];
+
+  function skeleton(s) {
+    return (s || '').toLowerCase().replace(/[^a-z]/g, '');
+  }
+
+  function unique(values) { return [...new Set((values || []).map(v => String(v || '').trim()).filter(Boolean))]; }
+  function buildTarget(profile) {
+    if (profile && Array.isArray(profile.skeletons) && profile.skeletons.length) return Object.assign({}, profile, { skeletons: unique(profile.skeletons.map(skeleton)).filter(s => s.length >= 8), head: unique(profile.head), tail: unique(profile.tail), mid: unique(profile.mid) });
+    const label = String(profile && (profile.label || profile.name) || '').trim();
+    const aliases = unique([label, ...(profile && profile.aliases || [])]);
+    const skeletons = unique(aliases.map(skeleton)).filter(s => s.length >= 8 && s.length <= 48);
+    const canonical = skeleton(label);
+    if (!canonical || canonical.length < 8 || !skeletons.length) throw new Error('Counsel name must contain at least 8 letters.');
+    return { id: profile && profile.id || canonical, label, skeletons: [canonical, ...skeletons.filter(s => s !== canonical)], head: unique(skeletons.map(s => s.slice(0, Math.min(5, s.length)))), tail: unique(skeletons.map(s => s.slice(Math.max(0, s.length - 5)))), mid: [] };
+  }
+  function setTargets(profiles) {
+    const next = unique(profiles.map(p => p && (p.label || p.name))).map(label => buildTarget(profiles.find(p => p && (p.label || p.name) === label)));
+    if (!next.length) throw new Error('Select at least one counsel profile before extraction.');
+    TARGETS.splice(0, TARGETS.length, ...next); return TARGETS;
+  }
+  function resetTargets() { TARGETS.splice(0, TARGETS.length, ...DEFAULT_TARGETS); return TARGETS; }
+
+  // Levenshtein distance (small strings only)
+  function lev(a, b) {
+    if (a === b) return 0;
+    const m = a.length, n = b.length;
+    if (!m) return n; if (!n) return m;
+    let prev = new Array(n + 1), cur = new Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      [prev, cur] = [cur, prev];
+    }
+    return prev[n];
+  }
+
+  /**
+   * Try to match a candidate name string (one counsel name, possibly spanning
+   * several lines already joined) against the targets.
+   * Returns { target, method, distance, original } or null.
+   */
+  // OCR confusions: digits/symbols that commonly replace letters
+  function ocrSkeleton(s) {
+    return (s || '').toLowerCase()
+      .replace(/0/g, 'o').replace(/1/g, 'i').replace(/5/g, 's').replace(/8/g, 'b').replace(/2/g, 'z').replace(/6/g, 'b')
+      .replace(/[^a-z]/g, '');
+  }
+
+  /**
+   * Match methods (in decreasing certainty):
+   *  exact    — letters-only skeleton equals the canonical skeleton (spacing/case/hyphen/dot-insensitive)
+   *  variant  — known spelling variant (listed in TARGETS.skeletons)           → flagged
+   *  fuzzy    — edit distance ≤2 with matching head & tail (OCR/spelling error) → Needs Verification
+   *  extended — canonical name followed by extra word(s) e.g. "SHAMS UZ ZAMAN KHAN" → Needs Verification
+   */
+  function matchName(nameStr) {
+    const sk = skeleton(nameStr);
+    const sko = ocrSkeleton(nameStr);
+    if (sk.length < 8 || sk.length > 24) return null;
+    for (const r of REJECT_SKELETONS) if (sk === r || sk.startsWith(r)) return null;
+    for (const t of TARGETS) {
+      if (sk === t.skeletons[0]) return { target: t, method: 'exact', distance: 0, original: nameStr };
+    }
+    for (const t of TARGETS) {
+      if (t.skeletons.includes(sk)) return { target: t, method: 'variant', distance: lev(sk, t.skeletons[0]), original: nameStr };
+      if (sko !== sk && t.skeletons.includes(sko)) return { target: t, method: 'fuzzy', distance: lev(sko, t.skeletons[0]) + 1, original: nameStr, note: 'OCR digit/letter confusion' };
+    }
+    for (const t of TARGETS) {
+      const canon = t.skeletons[0];
+      // extended: canonical (or close variant) followed by an extra surname-like suffix (≤ 10 letters)
+      for (const cand of [sk, sko]) {
+        if (cand.length > canon.length && cand.length - canon.length <= 10) {
+          const headPart = cand.slice(0, canon.length);
+          if (headPart === canon || t.skeletons.includes(headPart)) {
+            return { target: t, method: 'extended', distance: lev(headPart, canon), original: nameStr, extra: cand.slice(canon.length) };
+          }
+        }
+      }
+      // fuzzy: must start with an accepted head and end with an accepted tail,
+      // and be within edit distance 2 of the canonical skeleton
+      for (const cand of [sk, sko]) {
+        const headOk = t.head.some(h => cand.startsWith(h));
+        const tailOk = t.tail.some(tl => cand.endsWith(tl));
+        if (headOk && tailOk) {
+          const d = lev(cand, canon);
+          if (d <= 2) return { target: t, method: 'fuzzy', distance: d, original: nameStr };
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Scan a list of counsel-column lines (strings, in reading order) and find
+   * target names. Names may wrap across lines (e.g. "SHAMS UZ" / "ZAMAN").
+   * We try windows of 1..3 consecutive lines.
+   */
+  function findTargetsInLines(lines) {
+    const hits = [];
+    const clean = lines.map(l => (l || '').trim()).filter(Boolean);
+    for (let i = 0; i < clean.length; i++) {
+      for (let w = 1; w <= 3 && i + w <= clean.length; w++) {
+        const joined = clean.slice(i, i + w).join(' ');
+        // a joined window must not contain other obviously separate names
+        // (heuristic: more than 4 words means it is not a single name)
+        if (joined.split(/\s+/).length > 5) continue;
+        const m = matchName(joined);
+        if (m) {
+          m.lines = clean.slice(i, i + w);
+          m.window = w;
+          hits.push(m);
+          i += w - 1;
+          break;
+        }
+      }
+    }
+    return hits;
+  }
+
+  // ------------------------------------------------------------------
+  // Text layer → lines
+  // ------------------------------------------------------------------
+  /**
+   * items: [{str, x, y, w, h}] in PDF user space (y increases upward)
+   * Returns lines sorted top→bottom, each { y, items:[{x,str,w,h}], text }
+   */
+  function buildLines(items, pageHeight) {
+    const its = items.filter(i => i.str && i.str.trim().length);
+    // group by y with tolerance
+    its.sort((a, b) => b.y - a.y || a.x - b.x);
+    const lines = [];
+    const TOL = 3.2;
+    for (const it of its) {
+      let line = null;
+      for (let k = lines.length - 1; k >= 0 && k >= lines.length - 6; k--) {
+        if (Math.abs(lines[k].y - it.y) <= TOL) { line = lines[k]; break; }
+      }
+      if (!line) { line = { y: it.y, items: [] }; lines.push(line); }
+      line.items.push({ x: it.x, str: it.str, w: it.w, h: it.h, y: it.y });
+    }
+    for (const l of lines) {
+      l.items.sort((a, b) => a.x - b.x);
+      l.text = l.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+      l.top = pageHeight - l.y;
+    }
+    lines.sort((a, b) => b.y - a.y);
+    return lines;
+  }
+
+  // ------------------------------------------------------------------
+  // Column detection
+  // ------------------------------------------------------------------
+  const DEFAULT_COLS = { sr: 50, status: 77, caseDetail: 116, party: 235, pet: 366, resp: 483, right: 600 };
+
+  /**
+   * Detect column x-positions from header row ("Sr.No.", "Case Detail", ...)
+   * Falls back to defaults learned from AHC lists.
+   */
+  function detectColumns(lines) {
+    let cols = null;
+    for (const l of lines) {
+      const t = l.text;
+      if (/Sr\.?\s*No/i.test(t) && /Case\s*Detail/i.test(t) && /Counsel/i.test(t)) {
+        cols = Object.assign({}, DEFAULT_COLS);
+        for (const it of l.items) {
+          const s = it.str.trim();
+          if (/^Sr\.?\s*No/i.test(s)) cols.sr = it.x;
+          else if (/^Case\s*Detail/i.test(s)) cols.caseDetail = it.x;
+          else if (/^Party/i.test(s)) cols.party = it.x;
+          else if (/^Petitioner/i.test(s) || /^Appellant/i.test(s) || /^Applicant/i.test(s)) cols.pet = it.x;
+          else if (/^Respondent/i.test(s) || /^Opposite/i.test(s)) cols.resp = it.x;
+        }
+        cols.status = (cols.sr + cols.caseDetail) / 2;
+        break;
+      }
+    }
+    return cols;
+  }
+
+  // Which column does an x belong to? Uses boundaries midway between col starts
+  function colOf(x, cols) {
+    const b1 = (cols.sr + cols.status) / 2 + 6;        // sr | status
+    const b2 = cols.caseDetail - 8;                      // status | case
+    const b3 = cols.party - 10;                          // case | party
+    const b4 = cols.pet - 10;                            // party | pet
+    const b5 = cols.resp - 10;                           // pet | resp
+    if (x < b1) return 'sr';
+    if (x < b2) return 'status';
+    if (x < b3) return 'case';
+    if (x < b4) return 'party';
+    if (x < b5) return 'pet';
+    return 'resp';
+  }
+
+  // ------------------------------------------------------------------
+  // Page-level parsing
+  // ------------------------------------------------------------------
+  const RE_COURT_FOOTER = /(Court\s*No[-.\s]*([A-Z0-9]+)|In\s*Chamber|Chief\s*Justice'?s?\s*Court)/i;
+  const RE_PAGE_OF = /Page\s+(\d+)\s+of\s+(\d+)/i;
+  // Judge line must be like "HON'BLE JUSTICE X" / "HON'BLE THE CHIEF JUSTICE" / "HON'BLE MR. JUSTICE X".
+  // Remarks like "Hon ble Supreme Court Order (Expedited)" are NOT bench headers.
+  const RE_JUDGE = /HON[\u2019'`´\s]*BLE\s+((?:THE\s+|MR\.?\s+|MRS\.?\s+|MS\.?\s+|DR\.?\s+)*(?:CHIEF\s+)?JUSTICE\b.*)/i;
+  const RE_SR = /^(\d{1,4})$/;
+  const RE_SR_SUB = /^(\d{1,4})\.(\d{1,2})\s*(With|with|WITH)?$/;
+  const RE_CASE_NO = /^([A-Z][A-Z0-9]{1,8})\s*[\/\-]\s*(\d{1,7})\s*[\/\-]\s*(\d{4})$/;
+  const RE_APP_NO = /^(\d{1,7})\s*\/\s*(\d{4})$/;              // misc application like 5/2026
+  const RE_IN_CASE = /^([A-Z][A-Z0-9]{1,8})[\-\/](\d{1,7})[\-\/](\d{4})$/; // WRIA-5553-2024
+
+  function parseCourtLabel(text) {
+    const m = text.match(RE_COURT_FOOTER);
+    if (!m) return null;
+    if (/In\s*Chamber/i.test(m[0])) return 'In Chamber';
+    if (/Chief\s*Justice/i.test(m[0])) return 'CJ';
+    return m[2].toUpperCase();
+  }
+
+  /**
+   * Parse one page of text items. Returns a PageModel:
+   * { pageNo, courtNo, judges[], pageOfIdx, pageOfTotal, cols, entries[], hasHeader, isNoticePage, textQuality }
+   */
+  function parsePage(items, pageNo, pageWidth, pageHeight) {
+    const lines = buildLines(items, pageHeight);
+    const model = {
+      pageNo, courtNo: null, courtSource: null, judges: [], judgesSource: null,
+      pageOfIdx: null, pageOfTotal: null, cols: null, entries: [],
+      lines, hasHeaderBlock: false, textLength: items.reduce((a, i) => a + i.str.length, 0)
+    };
+
+    // --- footer / header detection (position-based) ---
+    const footerLines = lines.filter(l => l.y < 40);
+    const headerLines = lines.filter(l => l.top < 90);
+    for (const l of footerLines) {
+      const po = l.text.match(RE_PAGE_OF);
+      if (po) { model.pageOfIdx = +po[1]; model.pageOfTotal = +po[2]; }
+      const c = parseCourtLabel(l.text);
+      if (c) { model.courtNo = c; model.courtSource = 'footer'; }
+    }
+    for (const l of headerLines) {
+      const c = parseCourtLabel(l.text);
+      if (c && !model.courtNo) { model.courtNo = c; model.courtSource = 'header'; }
+      if (c) model.hasHeaderBlock = true;
+    }
+    // Judges: lines containing HON'BLE anywhere on page (bench headers can
+    // appear mid-page when a new list section starts on a continuation page)
+    for (const l of lines) {
+      const jm = l.text.match(RE_JUDGE);
+      if (jm) {
+        let j = jm[1].replace(/\s+/g, ' ').trim();
+        // Strip trailing stuff like "(From Sr.No..." if merged on same line
+        j = j.replace(/\s*\(From.*$/i, '').trim();
+        if (j && !model.judges.includes(j)) model.judges.push(j);
+      }
+    }
+    if (model.judges.length) model.judgesSource = 'page';
+
+    model.cols = detectColumns(lines);
+    const cols = model.cols || DEFAULT_COLS;
+
+    // --- Entry segmentation ---
+    // Anchors: Sr.No tokens in the Sr column (integers), and "N.1 With" sub-entries.
+    // Noise rows to ignore: "Details of Cases filed earlier...", dotted lines,
+    // "Crime No-...", "<CASE>, Title-... Status-..." lines, "In Jail Since", etc.
+    const noiseRe = /^(\.{5,}|-?Details of Cases|Crime No|.*\bTitle\s*-.*Status\s*-|In Jail Since|Last Listing|Convicts in Custody|FOR ORDER|\*Disclaimer|Notice:-)/i;
+    const sectionRe = /^(FRESH LIST|FRESH CASE|DAILY CAUSE LIST|ADDITIONAL CAUSE LIST|FRESH MISC\.? APPLICATION|OLDEST PENDING|FOR ORDER|FOR ADMISSION|FOR HEARING|CASES FOR|AFTER FRESH|SUPPLEMENTARY|FRESH FINAL|UNLISTED|BACKLOG|.*\(From Sr\.?No\.?\s*\d+\s*To\s*Sr\.?No\.?\s*\d+\))/i;
+
+    let cur = null;
+    const pushCur = () => { if (cur) { model.entries.push(cur); cur = null; } };
+
+    // Determine body region: skip footer (y<40) and the header block lines
+    for (const l of lines) {
+      if (l.y < 40) continue; // footer
+      const t = l.text;
+      if (RE_PAGE_OF.test(t)) continue;
+      if (RE_JUDGE.test(t)) { continue; }
+      if (/Sr\.?\s*No/i.test(t) && /Case\s*Detail/i.test(t)) continue; // column header
+      if (sectionRe.test(t) && l.items.length <= 3 && l.items[0].x > cols.caseDetail + 20) { pushCur(); continue; }
+      if (noiseRe.test(t)) {
+        // Attach "Last Listing ... Applied by : NAME" to current entry as metadata (NOT counsel column)
+        if (cur && /Applied by/i.test(t)) cur.appliedBy = (t.split(/Applied by\s*:?/i)[1] || '').trim();
+        continue;
+      }
+
+      // Anchor detection: first item in Sr column
+      const first = l.items[0];
+      const firstCol = colOf(first.x, cols);
+      let anchored = false;
+      if (firstCol === 'sr' || (firstCol === 'status' && RE_SR_SUB.test(first.str.trim()))) {
+        const s = first.str.trim();
+        let sub = null;
+        // Sub-entry could be split into "52.1" + "With" items
+        let srStr = s;
+        if (l.items.length > 1 && /^\d+\.\d+$/.test(s) && /^with$/i.test(l.items[1].str.trim())) srStr = s + ' With';
+        if (RE_SR.test(srStr)) {
+          pushCur();
+          cur = newEntry(pageNo, srStr, null, l.y);
+          anchored = true;
+        } else if ((sub = srStr.match(RE_SR_SUB))) {
+          pushCur();
+          cur = newEntry(pageNo, sub[1] + '.' + sub[2], sub[1], l.y);
+          cur.connected = true;
+          anchored = true;
+        }
+      }
+      if (!cur) {
+        // text before first anchor on page → continuation of previous page's entry
+        if (!model.carry) { model.carry = newEntry(pageNo, null, null, l.y); model.carry.isCarry = true; }
+        distribute(model.carry, l, cols, anchored);
+        continue;
+      }
+      distribute(cur, l, cols, anchored);
+    }
+    pushCur();
+
+    for (const e of model.entries) finalizeEntry(e);
+    if (model.carry) { finalizeEntry(model.carry); }
+    return model;
+  }
+
+  function newEntry(pageNo, sr, parentSr, y) {
+    return {
+      pageNo, sr, parentSr, yTop: y, connected: false,
+      col: { sr: [], status: [], case: [], party: [], pet: [], resp: [] },
+      lines: []
+    };
+  }
+
+  function distribute(entry, line, cols, anchored) {
+    entry.lines.push(line.text);
+    for (let idx = 0; idx < line.items.length; idx++) {
+      const it = line.items[idx];
+      const s = it.str.trim();
+      if (!s) continue;
+      let c = colOf(it.x, cols);
+      if (anchored && idx === 0) c = 'sr';
+      // "With" token right after "52.1" belongs to sr
+      if (anchored && idx === 1 && /^with$/i.test(s)) c = 'sr';
+      entry.col[c].push({ s, x: it.x, y: it.y, w: it.w });
+    }
+  }
+
+  function finalizeEntry(e) {
+    const caseTokens = e.col.case.map(t => t.s);
+    // Case number: first token in case column matching pattern (may be split e.g. "WRIC/39207/2026")
+    let caseNo = null, caseType = null, caseYear = null, caseNum = null, caseSrc = 'case-column';
+    for (let i = 0; i < caseTokens.length; i++) {
+      const tk = caseTokens[i].replace(/\s+/g, '');
+      let m = tk.match(RE_CASE_NO);
+      if (m) { caseType = m[1]; caseNum = m[2]; caseYear = m[3]; caseNo = `${m[1]}/${m[2]}/${m[3]}`; break; }
+      // Split across two tokens e.g. "WRIC/" + "39207/2026"
+      if (i + 1 < caseTokens.length) {
+        const j = (tk + caseTokens[i + 1]).replace(/\s+/g, '');
+        m = j.match(RE_CASE_NO);
+        if (m) { caseType = m[1]; caseNum = m[2]; caseYear = m[3]; caseNo = `${m[1]}/${m[2]}/${m[3]}`; break; }
+      }
+    }
+    // Misc application (e.g. "5/2026 (ListingApplication) in case WRIA-5553-2024")
+    // IMPORTANT: In these rows the first token is the application number; the main
+    // case appears later as "WRIA-5553-2024" (dashes). We must report the
+    // application number as the listed item and the parent case separately.
+    const firstTok = (caseTokens[0] || '').replace(/\s+/g, '');
+    if (RE_APP_NO.test(firstTok) || (!caseNo && caseTokens.some(x => /^\(.*Application\)?$/i.test(x)))) {
+      const m = firstTok.match(RE_APP_NO);
+      const appType = (caseTokens.slice(1).find(x => /^\(/.test(x)) || '').replace(/[()]/g, '').trim();
+      const inCase = caseTokens.map(x => x.replace(/\s+/g, '')).find(x => RE_IN_CASE.test(x) && /-/.test(x));
+      if (m) {
+        caseType = appType || 'Application';
+        caseNum = m[1]; caseYear = m[2]; caseSrc = 'application';
+        caseNo = `${m[1]}/${m[2]}`;
+        if (inCase) {
+          const im = inCase.match(RE_IN_CASE);
+          e.parentCase = `${im[1]}/${im[2]}/${im[3]}`;
+          caseNo = `${m[1]}/${m[2]} in ${e.parentCase}`;
+        }
+      }
+    }
+    e.caseNo = caseNo; e.caseType = caseType; e.caseYear = caseYear; e.caseNum = caseNum; e.caseSrc = caseSrc;
+    e.status = e.col.status.map(t => t.s).join('').replace(/\s+/g, '');
+    // Counsel lines: keep per-line text in each counsel column, ordered by y desc
+    const byLine = (arr) => {
+      const m = new Map();
+      for (const t of arr) {
+        const key = Math.round(t.y / 3);
+        if (!m.has(key)) m.set(key, []);
+        m.get(key).push(t);
+      }
+      return [...m.entries()].sort((a, b) => b[0] - a[0]).map(([, ts]) => ts.sort((a, b) => a.x - b.x).map(t => t.s).join(' '));
+    };
+    e.petLines = byLine(e.col.pet);
+    e.respLines = byLine(e.col.resp);
+    e.partyLines = byLine(e.col.party);
+    e.caseLines = byLine(e.col.case);
+    e.party = e.partyLines.join(' ');
+    e.district = (e.caseLines[1] || '').replace(/[()]/g, '');
+    delete e.col; // free memory
+  }
+
+  // ------------------------------------------------------------------
+  // Document-level assembly
+  // ------------------------------------------------------------------
+  /**
+   * Incremental document assembler. Feed page models in order.
+   * Maintains current court/judges context, merges cross-page continuations,
+   * finds matches, de-duplicates.
+   */
+  function createAssembler() {
+    const state = {
+      courtNo: null, judges: [], lastEntry: null, results: [], seen: new Map(),
+      pagesWithoutCourt: [], totalEntries: 0, courtsSeen: new Set()
+    };
+
+    function contextForPage(pm) {
+      // Court: prefer page's own footer/header. Otherwise inherit.
+      if (pm.courtNo) {
+        if (pm.courtNo !== state.courtNo) {
+          // New court section → reset judges unless page has its own
+          state.courtNo = pm.courtNo;
+          state.judges = pm.judges.length ? pm.judges.slice() : [];
+        } else if (pm.judges.length) {
+          state.judges = pm.judges.slice();
+        }
+        state.courtsSeen.add(pm.courtNo);
+      } else if (pm.judges.length) {
+        state.judges = pm.judges.slice();
+      }
+    }
+
+    function evaluate(entry, pm, courtNo, judges, courtInherited) {
+      const petHits = findTargetsInLines(entry.petLines);
+      const respHits = findTargetsInLines(entry.respLines);
+      const hits = [...petHits.map(h => Object.assign(h, { side: 'Petitioner' })),
+        ...respHits.map(h => Object.assign(h, { side: 'Respondent' }))];
+      if (!hits.length) return null;
+
+      const flags = [];
+      const problems = [];
+      if (!entry.caseNo) problems.push('Case number not found in Case Detail column');
+      if (!courtNo) problems.push('Court number could not be determined for this page');
+      if (!judges.length) problems.push('Judge/Bench name not found in section header');
+      if (courtInherited) flags.push('Court No. inherited from previous page');
+      if (hits.some(h => h.method === 'variant')) flags.push('Known spelling variant of counsel name: "' + hits.filter(h => h.method === 'variant').map(h => h.original).join('", "') + '"');
+      if (hits.some(h => h.method === 'fuzzy')) problems.push('Counsel name matched only approximately (possible OCR/spelling error): "' + hits.filter(h => h.method === 'fuzzy').map(h => h.original).join('", "') + '" — confirm against source page');
+      if (hits.some(h => h.method === 'extended')) problems.push('Counsel name has extra suffix (may be a different advocate): "' + hits.filter(h => h.method === 'extended').map(h => h.original).join('", "') + '"');
+      if (hits.some(h => h.window > 1)) flags.push('Counsel name was split across lines in PDF');
+      if (!entry.sr) problems.push('Serial number missing');
+      if (entry.connected) flags.push('Connected case (listed "With" Sr.No. ' + entry.parentSr + ')');
+      if (entry.fromCarry) flags.push('Entry continues from previous page');
+
+      const r = {
+        id: null,
+        courtNo: courtNo || null,
+        sr: entry.sr || null,
+        caseType: entry.caseType || null,
+        caseNo: entry.caseNo || null,
+        caseYear: entry.caseYear || null,
+        counsel: [...new Set(hits.map(h => h.lines.join(' ')))].join('; '),
+        counselCanonical: [...new Set(hits.map(h => h.target.label))].join('; '),
+        counselSide: [...new Set(hits.map(h => h.side))].join('/'),
+        judges: judges.slice(),
+        judge: judges.join(' / ') || null,
+        party: entry.party || '',
+        district: entry.district || '',
+        status: entry.status || '',
+        pageNo: entry.pageNo,
+        pages: [entry.pageNo],
+        pageLabel: pm.pageOfIdx ? `${pm.pageOfIdx} of ${pm.pageOfTotal}` : null,
+        petLines: entry.petLines, respLines: entry.respLines,
+        rawLines: entry.lines,
+        matchMethod: hits.map(h => h.method).join(','),
+        flags, problems,
+        verification: 'pending'
+      };
+      return r;
+    }
+
+    function dedupKey(r) {
+      // Same case number listed in same court with same Sr → duplicate (page repeat / header re-print)
+      return [r.courtNo || '?', r.sr || '?', r.caseNo || '?'].join('|');
+    }
+
+    function addResult(r) {
+      const key = dedupKey(r);
+      if (state.seen.has(key)) {
+        const ex = state.seen.get(key);
+        if (!ex.pages.includes(r.pageNo)) ex.pages.push(r.pageNo);
+        ex.flags.push('Duplicate occurrence on page ' + r.pageNo + ' merged');
+        return ex;
+      }
+      r.id = state.results.length + 1;
+      state.seen.set(key, r);
+      state.results.push(r);
+      return r;
+    }
+
+    return {
+      state,
+      /** Feed a parsed page. Returns array of newly found results (for live UI). */
+      feed(pm) {
+        const newly = [];
+        const courtBefore = state.courtNo;
+        contextForPage(pm);
+        const courtInherited = !pm.courtNo && !!state.courtNo;
+        if (!pm.courtNo) state.pagesWithoutCourt.push(pm.pageNo);
+
+        // 1. Cross-page continuation: text before first anchor belongs to previous entry
+        if (pm.carry && state.lastEntry) {
+          const prev = state.lastEntry;
+          // Only merge if same court context (no new court header on this page)
+          const sameCourt = !pm.courtNo || pm.courtNo === courtBefore;
+          if (sameCourt) {
+            const merged = Object.assign({}, prev);
+            merged.petLines = prev.petLines.concat(pm.carry.petLines);
+            merged.respLines = prev.respLines.concat(pm.carry.respLines);
+            merged.partyLines = prev.partyLines.concat(pm.carry.partyLines);
+            merged.lines = prev.lines.concat(pm.carry.lines);
+            merged.party = merged.partyLines.join(' ');
+            if (!merged.caseNo && pm.carry.caseNo) { merged.caseNo = pm.carry.caseNo; merged.caseType = pm.carry.caseType; merged.caseYear = pm.carry.caseYear; }
+            merged.fromCarry = true;
+            merged.carryPage = pm.pageNo;
+            // Re-evaluate the merged entry only if the carried part introduced a hit
+            const carryHits = findTargetsInLines(pm.carry.petLines).length + findTargetsInLines(pm.carry.respLines).length;
+            const r = evaluate(merged, pm, state.courtNo, state.judges, courtInherited);
+            if (r) {
+              r.pages = [prev.pageNo, pm.pageNo];
+              r.pageNo = prev.pageNo;
+              if (carryHits) r.flags.push('Counsel name found on continuation page ' + pm.pageNo);
+              const added = addResult(r);
+              if (added === r) newly.push(r);
+              else if (!added.pages.includes(pm.pageNo)) added.pages.push(pm.pageNo);
+            }
+          }
+        }
+
+        // 2. Entries on this page
+        for (const e of pm.entries) {
+          state.totalEntries++;
+          const r = evaluate(e, pm, state.courtNo, state.judges, courtInherited);
+          if (r) { const added = addResult(r); if (added === r) newly.push(r); }
+        }
+        if (pm.entries.length) state.lastEntry = pm.entries[pm.entries.length - 1];
+        else if (pm.carry && state.lastEntry) {
+          // whole page was continuation; keep lastEntry but extend it
+          state.lastEntry = Object.assign({}, state.lastEntry, {
+            petLines: state.lastEntry.petLines.concat(pm.carry.petLines),
+            respLines: state.lastEntry.respLines.concat(pm.carry.respLines)
+          });
+        }
+        return newly;
+      }
+    };
+  }
+
+  // ------------------------------------------------------------------
+  // Independent verification pass
+  // ------------------------------------------------------------------
+  /**
+   * Verifies a result using a DIFFERENT method from extraction:
+   * Works purely on the raw page text (layout-free), locating the Sr.No. +
+   * case number anchor and checking that a target-name skeleton occurs in
+   * the raw text segment of that entry (between this Sr anchor and the next),
+   * and that the court number appears in the page footer/header text.
+   *
+   * rawPageText: plain concatenated text of the page(s) (items joined by spaces/newlines)
+   */
+  function verifyResult(r, rawTextByPage) {
+    const checks = [];
+    let ok = true;
+    const pages = r.pages && r.pages.length ? r.pages : [r.pageNo];
+    const raw = pages.map(p => rawTextByPage[p] || '').join('\n');
+    const rawSk = skeleton(raw);
+
+    // Check A: case number present in raw text of those pages
+    // (for applications "5/2026 in WRIA/5553/2024" both parts must be present;
+    //  the parent appears with dashes in the PDF, so compare separator-agnostic)
+    const normSep = s => s.replace(/\s+/g, '').replace(/-/g, '/');
+    const rawNorm = normSep(raw);
+    const caseParts = r.caseNo ? r.caseNo.split(' in ').map(normSep) : [];
+    const casePresentIn = (txt) => caseParts.length > 0 && caseParts.every(p => txt.includes(p));
+    if (r.caseNo) {
+      const present = casePresentIn(rawNorm);
+      checks.push({ name: 'Case number present on source page', pass: present });
+      if (!present) ok = false;
+    } else {
+      checks.push({ name: 'Case number present on source page', pass: false, note: 'no case number extracted' });
+      ok = false;
+    }
+
+    // Check B: counsel name skeleton present in raw text
+    const names = r.counselCanonical.split(';').map(s => s.trim()).filter(Boolean);
+    let nameOk = true;
+    for (const n of names) {
+      const t = TARGETS.find(t => t.label === n);
+      const found = t && t.skeletons.some(s => rawSk.includes(s));
+      if (!found) {
+        // fuzzy: allow the original matched text
+        const orig = skeleton(r.counsel);
+        if (!rawSk.includes(orig)) nameOk = false;
+      }
+    }
+    checks.push({ name: 'Counsel name present on source page', pass: nameOk });
+    if (!nameOk) ok = false;
+
+    // Check C: proximity — in raw text, the counsel name must occur AFTER the
+    // Sr.No/case anchor and BEFORE the next Sr anchor (same entry segment).
+    let proximity = false;
+    if (r.caseNo && r.sr) {
+      const segs = segmentRawBySr(raw);
+      const srKey = String(r.sr);
+      const seg = segs.find(s => s.sr === srKey && casePresentIn(normSep(s.text)));
+      if (seg) {
+        // Exclude the "Last Listing ... Applied by : NAME" metadata line so the
+        // name must be in the counsel area proper, not only in the applicant note.
+        const segText = seg.text.split('\n').filter(l => !/Applied by/i.test(l)).join('\n');
+        const segSk = skeleton(segText);
+        proximity = names.every(n => {
+          const t = TARGETS.find(t => t.label === n);
+          return t.skeletons.some(s => segSk.includes(s)) || segSk.includes(skeleton(r.counsel));
+        });
+      }
+    }
+    checks.push({ name: 'Counsel name located within the same case entry segment', pass: proximity });
+    if (!proximity) ok = false;
+
+    // Check D: court number consistent with page footer text
+    let courtOk = false;
+    if (r.courtNo) {
+      for (const p of pages) {
+        const txt = rawTextByPage[p] || '';
+        const c = parseCourtLabel(txt);
+        if (c === r.courtNo) { courtOk = true; break; }
+      }
+      if (!courtOk && r.flags.some(f => /inherited/.test(f))) courtOk = 'inherited';
+    }
+    checks.push({ name: 'Court No. confirmed from page footer/header', pass: courtOk === true, note: courtOk === 'inherited' ? 'inherited from previous page' : undefined });
+    if (courtOk !== true) ok = false;
+
+    // Check E: judge present
+    checks.push({ name: 'Judge/Bench name available for section', pass: !!r.judge });
+    if (!r.judge) ok = false;
+
+    // Check F: the name must not be the party (e.g. counsel name appearing as a litigant)
+    const partySk = skeleton(r.party);
+    const partyClash = names.some(n => { const t = TARGETS.find(t => t.label === n); return t.skeletons.some(s => partySk.includes(s)); });
+    checks.push({ name: 'Name is in counsel column, not party column', pass: !partyClash });
+    if (partyClash) { ok = false; r.flags.push('Target name also appears in Party column — manual check advised'); }
+
+    r.checks = checks;
+    const hardProblems = r.problems.length > 0;
+    if (ok && !hardProblems) r.verification = 'verified';
+    else if (nameOk && (proximity || r.caseNo)) r.verification = 'needs-verification';
+    else r.verification = 'needs-verification';
+    r.confidence = Math.round(100 * checks.filter(c => c.pass).length / checks.length);
+    return r;
+  }
+
+  // Segment raw page text by Sr.No anchors (lines beginning with an integer)
+  function segmentRawBySr(raw) {
+    const lines = raw.split('\n');
+    const segs = [];
+    let cur = null;
+    for (const ln of lines) {
+      const m = ln.match(/^\s{0,12}(\d{1,4})(?:\.(\d{1,2})\s*With)?\s+/);
+      if (m) {
+        if (cur) segs.push(cur);
+        cur = { sr: m[2] ? `${m[1]}.${m[2]}` : m[1], text: ln };
+      } else if (cur) cur.text += '\n' + ln;
+    }
+    if (cur) segs.push(cur);
+    return segs;
+  }
+
+  /**
+   * Build a layout-preserving plain text of a page from items (for the
+   * verification pass & "view source"). Lines are reconstructed by y, tokens
+   * ordered by x, separated by spaces. Lines start with the Sr number when
+   * present at left margin.
+   */
+  function pageToRawText(items, pageHeight) {
+    const lines = buildLines(items, pageHeight);
+    return lines.map(l => {
+      let s = '';
+      let lastEnd = 0;
+      for (const it of l.items) {
+        const gap = it.x - lastEnd;
+        if (s && gap > 12) s += '   '; else if (s) s += ' ';
+        s += it.str;
+        lastEnd = it.x + (it.w || 0);
+      }
+      // left-margin Sr numbers → ensure the line begins with them
+      return (l.items[0].x < 70 ? '' : '      ') + s;
+    }).join('\n');
+  }
+
+  // Text quality heuristic → decide OCR fallback
+  function assessTextQuality(items) {
+    const total = items.reduce((a, i) => a + (i.str || '').length, 0);
+    if (total < 40) return { ok: false, reason: 'no-text', total };
+    const alpha = items.reduce((a, i) => a + ((i.str || '').match(/[A-Za-z]/g) || []).length, 0);
+    const ratio = alpha / Math.max(1, total);
+    if (ratio < 0.3) return { ok: false, reason: 'garbled', total, ratio };
+    return { ok: true, total, ratio };
+  }
+
+  return {
+    TARGETS, DEFAULT_TARGETS, buildTarget, setTargets, resetTargets, skeleton, matchName, findTargetsInLines, buildLines, parsePage,
+    createAssembler, verifyResult, pageToRawText, assessTextQuality, parseCourtLabel, lev
+  };
+});
+
+</script>
+<script type="module">
+/*
+ * AHC Cause List Extractor — Browser application
+ * Developed by Adv. Yash Tyagi
+ */
+import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+
+const E = window.AHCEngine;
+const $ = (s) => document.querySelector(s);
+const PROFILE_KEY = 'ahc-counsel-profiles-v1';
+const BUILTIN_PROFILES = E.DEFAULT_TARGETS.map(t => ({ id: t.id, name: t.label, aliases: t.skeletons.slice(1), active: true, engineTarget: t, engineAliasesKey: [...new Set(t.skeletons)].sort().join('|') }));
+
+// ------------------------------------------------------------------ state
+const S = {
+  file: null, pdf: null, numPages: 0, processed: 0, ocrPages: 0,
+  results: [], rawByPage: {}, itemsCache: new Map(), cancelled: false, running: false,
+  asm: null, logLines: [], sort: { key: 'id', dir: 1 }, startedAt: 0, ocrWorker: null,
+  pageMeta: {}, profiles: [], editingProfileId: null, failedPages: [], unreadablePages: [], manualCorrections: new Map() // pageNo -> { courtNo, judges, pageOf }
+};
+
+// ------------------------------------------------------------------ helpers
+const log = (msg, level = 'info') => {
+  const line = `[${new Date().toLocaleTimeString()}] ${level.toUpperCase().padEnd(5)} ${msg}`;
+  S.logLines.push(line);
+  if (S.logLines.length > 4000) S.logLines.shift();
+  const out = $('#log-output'); if (out && !$('#log-section').classList.contains('hidden')) { out.textContent = S.logLines.join('\n'); out.scrollTop = out.scrollHeight; }
+};
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtBytes = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1024).toFixed(0) + ' KB';
+const yieldUI = () => new Promise(r => setTimeout(r, 0));
+const setStep = (step, state) => { const li = document.querySelector(`#pipeline li[data-step="${step}"]`); if (!li) return; li.classList.remove('active', 'done'); if (state) li.classList.add(state); };
+const NV = '<span class="nv">Needs Verification</span>';
+const profileKey = p => [...new Set([p.name, ...(p.aliases || [])].map(E.skeleton).filter(Boolean))].sort().join('|');
+const setProfileError = m => { const e = $('#counsel-error'); e.textContent = m || ''; e.classList.toggle('hidden', !m); };
+function loadProfiles() { try { const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); if (Array.isArray(p) && p.length) return p; } catch (_) {} return BUILTIN_PROFILES.map(p => ({ ...p, aliases: p.aliases.slice() })); }
+function persistProfiles() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(S.profiles)); } catch (_) {} }
+function renderProfiles() {
+  $('#counsel-profiles').innerHTML = S.profiles.map(p => `<div class="profile ${p.active ? 'active' : ''}" data-id="${esc(p.id)}"><input type="checkbox" class="profile-toggle" ${p.active ? 'checked' : ''}><div class="profile-copy"><span class="profile-name">${esc(p.name)}</span><span class="profile-aliases">${p.aliases.length ? 'Aliases: ' + esc(p.aliases.join(', ')) : 'No aliases saved'}</span></div><div class="profile-actions"><button type="button" data-edit-profile="${esc(p.id)}"><i class="fas fa-pen"></i> Edit</button><button type="button" data-delete-profile="${esc(p.id)}" class="delete"><i class="fas fa-trash"></i> Remove</button></div></div>`).join('');
+  $('#target-chips').innerHTML = S.profiles.filter(p => p.active).map(p => `<span class="chip"><i class="fas fa-user-tie"></i> ${esc(p.name)}</span>`).join('');
+}
+function syncProfiles() {
+  const active = S.profiles.filter(p => p.active); if (!active.length) throw new Error('Select at least one counsel profile before extraction.');
+  E.setTargets(active.map(p => p.engineTarget && p.engineAliasesKey === profileKey(p) ? p.engineTarget : { id: p.id, label: p.name, aliases: [p.name, ...(p.aliases || [])] })); return active;
+}
+function initProfiles() {
+  S.profiles = loadProfiles(); renderProfiles();
+  $('#btn-save-counsel').addEventListener('click', () => { const name = $('#counsel-name').value.trim(); const aliases = $('#counsel-aliases').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean); if (!name || E.skeleton(name).length < 8) return setProfileError('Enter an advocate name containing at least 8 letters.'); if (aliases.some(a => E.skeleton(a).length < 8)) return setProfileError('Each alias must contain at least 8 letters after normalisation.'); if (S.profiles.some(p => p.id !== S.editingProfileId && E.skeleton(p.name) === E.skeleton(name))) return setProfileError('A profile with this name already exists.'); if (S.editingProfileId) { const p = S.profiles.find(p => p.id === S.editingProfileId); if (p) Object.assign(p, { name, aliases, engineTarget: null, engineAliasesKey: '' }); } else S.profiles.push({ id: `profile-${Date.now()}`, name, aliases, active: true }); persistProfiles(); renderProfiles(); $('#counsel-name').value = ''; $('#counsel-aliases').value = ''; S.editingProfileId = null; setProfileError(); });
+  $('#counsel-profiles').addEventListener('change', e => { const i = e.target.closest('.profile-toggle'); if (!i) return; const p = S.profiles.find(p => p.id === i.closest('.profile').dataset.id); if (!p) return; if (!i.checked && S.profiles.filter(x => x.active).length === 1) { i.checked = true; return setProfileError('Keep at least one counsel profile selected.'); } p.active = i.checked; persistProfiles(); renderProfiles(); });
+  $('#counsel-profiles').addEventListener('click', e => { const edit = e.target.closest('[data-edit-profile]'); if (edit) { const p = S.profiles.find(p => p.id === edit.dataset.editProfile); if (p) { S.editingProfileId = p.id; $('#counsel-name').value = p.name; $('#counsel-aliases').value = p.aliases.join(', '); $('#btn-save-counsel').innerHTML = '<i class="fas fa-save"></i> Update profile'; $('#counsel-name').focus(); } return; } const b = e.target.closest('[data-delete-profile]'); if (!b) return; if (S.profiles.length === 1) return setProfileError('At least one counsel profile must remain.'); S.profiles = S.profiles.filter(p => p.id !== b.dataset.deleteProfile); persistProfiles(); renderProfiles(); setProfileError(); });
+}
+
+function updateDashboard(stage) {
+  $('#st-total').textContent = S.numPages;
+  $('#st-processed').textContent = S.processed;
+  $('#st-matches').textContent = S.results.length;
+  $('#st-verified').textContent = S.results.filter(r => r.verification === 'verified').length;
+  $('#st-ambiguous').textContent = S.results.filter(r => r.verification !== 'verified').length;
+  $('#st-ocr').textContent = S.ocrPages;
+  if ($('#st-duplicates')) $('#st-duplicates').textContent = S.results.reduce((n, r) => n + (r.flags || []).filter(f => /duplicate occurrence/i.test(f)).length, 0);
+  if ($('#st-unreadable')) $('#st-unreadable').textContent = S.unreadablePages.length;
+  if ($('#st-classified')) $('#st-classified').textContent = S.results.filter(r => r.classification && r.classification !== 'Regular').length;
+  const pct = S.numPages ? Math.round(100 * S.processed / S.numPages) : 0;
+  $('#st-pct').textContent = pct + '%';
+  $('#progress-bar').style.width = pct + '%';
+  if (stage) $('#st-stage').textContent = stage;
+  if (S.asm) $('#st-court').textContent = 'Current section: ' + (S.asm.state.courtNo ? ('Court No. ' + S.asm.state.courtNo) : '—') + (S.asm.state.judges.length ? ' · ' + S.asm.state.judges.join(' / ') : '');
+  if (S.processed > 5 && S.running) {
+    const elapsed = (Date.now() - S.startedAt) / 1000;
+    const rate = S.processed / elapsed;
+    const remain = (S.numPages - S.processed) / rate;
+    $('#st-eta').textContent = `Elapsed ${Math.round(elapsed)}s · ~${Math.max(0, Math.round(remain))}s remaining`;
+  }
+}
+function classifyResult(result) { const text = [result.caseType, ...(result.rawLines || [])].filter(Boolean).join(' ').toUpperCase(); if (/\bUNLISTED\b/.test(text)) return 'Unlisted'; if (/\bFRESH(?:\s+(?:LIST|CASE|MISC|FINAL))?\b/.test(text)) return 'Fresh'; return 'Regular'; }
+function applyResultMetadata(result) { if (!result.classification) result.classification = classifyResult(result); const c = S.manualCorrections.get(result.id); if (c) Object.assign(result, c); return result; }
+function completenessSummary() { const issues = []; if (S.numPages - S.processed > 0) issues.push(`${S.numPages - S.processed} page(s) not processed`); if (S.failedPages.length) issues.push(`${S.failedPages.length} page read failure(s)`); if (S.unreadablePages.length) issues.push(`${S.unreadablePages.length} unreadable/text-poor page(s)`); if (S.cancelled) issues.push('processing was cancelled'); return issues.length ? ` Completeness warning: ${issues.join('; ')}.` : ' Completeness check: all pages processed.'; }
+
+// ------------------------------------------------------------------ file handling
+const dz = $('#dropzone'), fi = $('#file-input');
+dz.addEventListener('click', () => fi.click());
+dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') fi.click(); });
+['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+dz.addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) selectFile(f); });
+fi.addEventListener('change', () => { if (fi.files[0]) selectFile(fi.files[0]); });
+
+async function selectFile(f) {
+  if (!/pdf$/i.test(f.name) && f.type !== 'application/pdf') { alert('Please select a PDF file.'); return; }
+  resetState();
+  S.file = f;
+  $('#file-meta').classList.remove('hidden');
+  $('#file-meta').innerHTML = `<i class="fas fa-file-pdf"></i> <strong>${esc(f.name)}</strong> <span class="muted">${fmtBytes(f.size)}</span> <span class="muted" id="file-pages">· reading…</span>`;
+  try {
+    const buf = await f.arrayBuffer();
+    S.pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf), useSystemFonts: true, disableAutoFetch: false }).promise;
+    S.numPages = S.pdf.numPages;
+    $('#file-pages').textContent = `· ${S.numPages.toLocaleString()} pages`;
+    $('#btn-start').disabled = false;
+    $('#dashboard').classList.remove('hidden');
+    $('#pipeline').classList.remove('hidden');
+    setStep('load', 'done');
+    updateDashboard('Ready — press Start Extraction');
+    log(`Loaded "${f.name}" (${fmtBytes(f.size)}, ${S.numPages} pages)`);
+  } catch (err) {
+    console.error(err);
+    $('#file-pages').textContent = '· failed to open PDF';
+    log('Failed to open PDF: ' + err.message, 'error');
+    alert('Could not open this PDF: ' + err.message);
+  }
+}
+
+function resetState() {
+  if (S.pdf) { try { S.pdf.destroy(); } catch (_) { } }
+  Object.assign(S, { file: null, pdf: null, numPages: 0, processed: 0, ocrPages: 0, results: [], rawByPage: {}, itemsCache: new Map(), cancelled: false, running: false, asm: null, logLines: [], pageMeta: {}, failedPages: [], unreadablePages: [], manualCorrections: new Map() });
+  $('#results-section').classList.add('hidden');
+  $('#results-body').innerHTML = '';
+  document.querySelectorAll('#pipeline li').forEach(li => li.classList.remove('active', 'done'));
+  $('#btn-start').disabled = true; $('#btn-cancel').classList.add('hidden'); $('#btn-reset').classList.add('hidden');
+  $('#st-eta').textContent = '';
+  updateDashboard('Idle');
+}
+
+$('#btn-reset').addEventListener('click', () => { resetState(); $('#file-meta').classList.add('hidden'); $('#dashboard').classList.add('hidden'); $('#pipeline').classList.add('hidden'); fi.value = ''; });
+$('#btn-cancel').addEventListener('click', () => { S.cancelled = true; log('Cancellation requested by user', 'warn'); });
+$('#btn-start').addEventListener('click', run);
+
+// ------------------------------------------------------------------ page text extraction
+async function getPageItems(pageNo) {
+  const page = await S.pdf.getPage(pageNo);
+  const vp = page.getViewport({ scale: 1 });
+  const tc = await page.getTextContent();
+  const items = tc.items.filter(it => it.str !== undefined).map(it => ({ str: it.str, x: it.transform[4], y: it.transform[5], w: it.width, h: it.height }));
+  let method = 'text';
+  const q = E.assessTextQuality(items);
+  let finalItems = items;
+  if (!q.ok && $('#opt-ocr').checked) {
+    // Only OCR pages that visibly have content (render & check ink) to avoid blank pages
+    const ocrItems = await ocrPage(page, vp);
+    if (ocrItems && ocrItems.length) { finalItems = ocrItems; method = 'ocr'; S.ocrPages++; }
+    else method = q.reason === 'no-text' ? 'blank' : 'text-poor';
+  } else if (!q.ok) method = 'text-poor';
+  page.cleanup();
+  return { items: finalItems, width: vp.width, height: vp.height, method };
+}
+
+// OCR fallback via Tesseract.js (lazy-loaded only when needed)
+async function ensureOCR() {
+  if (S.ocrWorker) return S.ocrWorker;
+  log('Loading Tesseract.js OCR engine (first OCR page)…');
+  if (!window.Tesseract) {
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  S.ocrWorker = await window.Tesseract.createWorker('eng', 1, { logger: () => { } });
+  await S.ocrWorker.setParameters({ preserve_interword_spaces: '1' });
+  return S.ocrWorker;
+}
+
+async function ocrPage(page, vp) {
+  try {
+    const scale = 2.2;
+    const v2 = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(v2.width); canvas.height = Math.ceil(v2.height);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    await page.render({ canvasContext: ctx, viewport: v2 }).promise;
+    // Blank-page check: sample pixels
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let dark = 0; for (let i = 0; i < img.length; i += 4 * 97) { if (img[i] < 140) dark++; }
+    if (dark < 25) return [];
+    const worker = await ensureOCR();
+    const { data } = await worker.recognize(canvas, {}, { blocks: true, text: false });
+    const items = [];
+    const words = (data.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines.flatMap(l => l.words)));
+    // Convert OCR word boxes to PDF user-space coordinates (y up), group words on a line into items
+    for (const w of words) {
+      if (!w.text || !w.text.trim()) continue;
+      const x = w.bbox.x0 / scale, yTop = w.bbox.y0 / scale, h = (w.bbox.y1 - w.bbox.y0) / scale;
+      items.push({ str: w.text, x, y: vp.height - yTop - h, w: (w.bbox.x1 - w.bbox.x0) / scale, h });
+    }
+    // merge adjacent words into phrases (gap < 1.2*char width) so names stay together
+    items.sort((a, b) => b.y - a.y || a.x - b.x);
+    const merged = [];
+    for (const it of items) {
+      const last = merged[merged.length - 1];
+      if (last && Math.abs(last.y - it.y) < 3 && it.x - (last.x + last.w) < 7) { last.str += ' ' + it.str; last.w = it.x + it.w - last.x; }
+      else merged.push(Object.assign({}, it));
+    }
+    return merged;
+  } catch (err) {
+    log('OCR failed on a page: ' + err.message, 'warn');
+    return [];
+  }
+}
+
+// ------------------------------------------------------------------ main run
+async function run() {
+  if (!S.pdf || S.running) return;
+  let activeProfiles; try { activeProfiles = syncProfiles(); } catch (err) { setProfileError(err.message); alert(err.message); return; }
+  S.running = true; S.cancelled = false; S.startedAt = Date.now();
+  S.results = []; S.rawByPage = {}; S.processed = 0; S.ocrPages = 0; S.pageMeta = {};
+  S.asm = E.createAssembler();
+  $('#btn-start').disabled = true; $('#btn-cancel').classList.remove('hidden'); $('#btn-reset').classList.add('hidden');
+  $('#results-section').classList.remove('hidden');
+  ['extract', 'sections', 'entries', 'counsel', 'dedup'].forEach(s => setStep(s, 'active'));
+  log(`Extraction started. Targets: ${activeProfiles.map(p => p.name).join(', ')}`);
+  const methodCounts = { text: 0, ocr: 0, blank: 0, 'text-poor': 0 };
+
+  try {
+    for (let p = 1; p <= S.numPages; p++) {
+      if (S.cancelled) break;
+      let pageData;
+      try { pageData = await getPageItems(p); }
+      catch (err) { S.failedPages.push(p); log(`Page ${p}: failed to read (${err.message}) — retained in completeness review`, 'error'); S.processed++; continue; }
+      methodCounts[pageData.method] = (methodCounts[pageData.method] || 0) + 1;
+      if (pageData.method === 'text-poor') { S.unreadablePages.push(p); log(`Page ${p}: text layer unusable and OCR disabled/failed — retained in completeness review`, 'warn'); }
+
+      const pm = E.parsePage(pageData.items, p, pageData.width, pageData.height);
+      S.rawByPage[p] = E.pageToRawText(pageData.items, pageData.height);
+      S.pageMeta[p] = { courtNo: pm.courtNo, judges: pm.judges, pageOf: pm.pageOfIdx, method: pageData.method };
+      const newly = S.asm.feed(pm);
+      for (const r of newly) {
+        r.sourceMethod = pageData.method;
+        applyResultMetadata(r);
+        S.results.push(r);
+        log(`Page ${p}: match → Court ${r.courtNo ?? '?'} Sr ${r.sr ?? '?'} ${r.caseNo ?? '(case no. missing)'} — ${r.counsel} (${r.counselSide})`);
+      }
+      S.processed = p;
+      if (newly.length || p % 5 === 0 || p === S.numPages) { updateDashboard(`Processing page ${p} of ${S.numPages}` + (pageData.method === 'ocr' ? ' (OCR)' : '')); }
+      if (newly.length) renderTable();
+      if (p % 3 === 0) await yieldUI(); // keep browser responsive
+    }
+
+    ['extract', 'sections', 'entries', 'counsel', 'dedup'].forEach(s => setStep(s, 'done'));
+    // ---------------- Verification pass (independent, text-based)
+    setStep('verify', 'active');
+    updateDashboard('Independent verification pass…');
+    log(`Extraction pass complete: ${S.results.length} candidate matches from ${S.asm.state.totalEntries.toLocaleString()} case entries. Page methods: ${JSON.stringify(methodCounts)}. Running independent verification…`);
+    for (let i = 0; i < S.results.length; i++) {
+      E.verifyResult(S.results[i], S.rawByPage);
+      if (i % 10 === 0) await yieldUI();
+    }
+    setStep('verify', 'done'); setStep('done', 'done');
+    const v = S.results.filter(r => r.verification === 'verified').length;
+    log(`Verification complete: ${v} verified, ${S.results.length - v} need verification.`);
+    if (S.asm.state.pagesWithoutCourt.length) log(`${S.asm.state.pagesWithoutCourt.length} page(s) had no Court No. marker (e.g. notice/cover pages): ${S.asm.state.pagesWithoutCourt.slice(0, 20).join(', ')}${S.asm.state.pagesWithoutCourt.length > 20 ? '…' : ''}`);
+    $('#results-note').textContent = `${S.asm.state.totalEntries.toLocaleString()} case entries examined across ${S.processed.toLocaleString()} pages in ${S.asm.state.courtsSeen.size} court sections` + (S.ocrPages ? `; ${S.ocrPages} page(s) required OCR` : '') + completenessSummary();
+    updateDashboard(S.cancelled ? 'Cancelled' : 'Completed');
+    $('#st-eta').textContent = `Total time ${Math.round((Date.now() - S.startedAt) / 1000)}s`;
+  } catch (err) {
+    console.error(err);
+    log('Fatal error: ' + err.message, 'error');
+    alert('Processing error: ' + err.message);
+    updateDashboard('Error');
+  } finally {
+    S.running = false;
+    $('#btn-cancel').classList.add('hidden'); $('#btn-reset').classList.remove('hidden'); $('#btn-start').disabled = false;
+    buildFilters(); renderTable();
+  }
+}
+
+// ------------------------------------------------------------------ table
+function buildFilters() {
+  const fill = (sel, values, label) => {
+    const el = $(sel); const cur = el.value;
+    el.innerHTML = `<option value="">${label}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    el.value = cur;
+  };
+  const uniq = (arr) => [...new Set(arr.filter(Boolean))];
+  const courts = uniq(S.results.map(r => r.courtNo)).sort((a, b) => (parseInt(a) || 999) - (parseInt(b) || 999) || String(a).localeCompare(b));
+  fill('#filter-court', courts.map(c => String(c)), 'All Courts');
+  fill('#filter-type', uniq(S.results.map(r => r.caseType)).sort(), 'All Case Types');
+  fill('#filter-counsel', uniq(S.results.flatMap(r => r.counselCanonical.split(';').map(s => s.trim()))).sort(), 'Both Counsel');
+  fill('#filter-judge', uniq(S.results.flatMap(r => r.judges)).sort(), 'All Judges');
+}
+
+function filtered() {
+  const q = $('#search-input').value.trim().toLowerCase();
+  const fc = $('#filter-court').value, ft = $('#filter-type').value, fn = $('#filter-counsel').value, fj = $('#filter-judge').value, fs = $('#filter-status').value;
+  let rows = S.results.filter(r =>
+    (!fc || String(r.courtNo) === fc) && (!ft || r.caseType === ft) && (!fn || r.counselCanonical.includes(fn)) && (!fj || r.judges.includes(fj)) && (!fs || r.verification === fs) &&
+    (!q || [r.courtNo, r.sr, r.caseType, r.caseNo, r.counsel, r.judge, r.party, r.district, r.pageNo].join(' ').toLowerCase().includes(q)));
+  const { key, dir } = S.sort;
+  const num = (v) => { const n = parseFloat(String(v).replace(/[^0-9.]/g, '')); return isNaN(n) ? Infinity : n; };
+  rows.sort((a, b) => {
+    let va = a[key], vb = b[key];
+    if (key === 'courtNo' || key === 'sr' || key === 'id') { const d = num(va) - num(vb); if (d) return d * dir; }
+    return String(va ?? '').localeCompare(String(vb ?? '')) * dir;
+  });
+  return rows;
+}
+
+function renderTable() {
+  const rows = filtered();
+  $('#results-count').textContent = `${rows.length}${rows.length !== S.results.length ? ' / ' + S.results.length : ''}`;
+  $('#empty-state').classList.toggle('hidden', rows.length > 0);
+  $('#results-body').innerHTML = rows.map(r => {
+    const ver = r.verification === 'verified'
+      ? `<span class="badge badge-ok"><i class="fas fa-circle-check"></i> Verified</span>`
+      : (r.verification === 'pending' ? `<span class="badge badge-warn"><i class="fas fa-hourglass-half"></i> Pending</span>` : `<span class="badge badge-warn"><i class="fas fa-triangle-exclamation"></i> Needs Verification</span>`);
+    const problems = (r.problems || []).concat((r.checks || []).filter(c => !c.pass).map(c => 'Check failed: ' + c.name));
+    const flags = r.flags || [];
+    return `<tr class="${r.verification === 'verified' ? 'verified' : 'needs'}" data-id="${r.id}">
+      <td>${r.courtNo != null ? esc(r.courtNo) : NV}</td>
+      <td>${r.sr != null ? esc(r.sr) : NV}</td>
+      <td>${r.caseType ? esc(r.caseType) : NV}<span class="sub classification classification-${String(r.classification || 'Regular').toLowerCase()}">${esc(r.classification || 'Regular')}</span></td>
+      <td><span class="case-no">${r.caseNo ? esc(r.caseNo) : NV}</span>${r.party ? `<span class="sub">${esc(r.party.length > 90 ? r.party.slice(0, 90) + '…' : r.party)}</span>` : ''}${r.district ? `<span class="sub">${esc(r.district)}</span>` : ''}</td>
+      <td><strong>${esc(r.counsel)}</strong><span class="sub">${esc(r.counselSide)}'s counsel · matched as ${esc(r.counselCanonical)}</span></td>
+      <td>${r.judge ? esc(r.judge) : NV}</td>
+      <td>${ver}${problems.length ? `<ul class="flag-list">${problems.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${flags.length ? `<ul class="flag-list info">${flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}</td>
+      <td class="no-print"><button class="btn-src" data-view="${r.id}"><i class="fas fa-eye"></i> Page ${r.pages.join(', ')}</button>${r.sourceMethod === 'ocr' ? '<span class="sub">OCR</span>' : ''}</td>
+    </tr>`;
+  }).join('');
+}
+
+['#search-input', '#filter-court', '#filter-type', '#filter-counsel', '#filter-judge', '#filter-status'].forEach(sel => $(sel).addEventListener('input', renderTable));
+document.querySelectorAll('th.sortable').forEach(th => th.addEventListener('click', () => {
+  const key = th.dataset.sort;
+  if (S.sort.key === key) S.sort.dir *= -1; else S.sort = { key, dir: 1 };
+  document.querySelectorAll('th.sortable').forEach(t => { t.classList.toggle('sorted', t === th); t.querySelector('i').className = t === th ? (S.sort.dir === 1 ? 'fas fa-sort-up' : 'fas fa-sort-down') : 'fas fa-sort'; });
+  renderTable();
+}));
+$('#results-body').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) openViewer(+b.dataset.view); });
+
+const fileBase = () => (S.file ? S.file.name.replace(/\.pdf$/i, '') : 'causelist') + '_' + (S.profiles.filter(p => p.active).map(p => p.name.replace(/[^a-z0-9]+/gi, '')).join('_') || 'Counsel');
+let docxLibraryPromise;
+async function ensureDocxLibrary() { if (window.docx) return window.docx; if (!docxLibraryPromise) docxLibraryPromise = import('https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.mjs').then(mod => { window.docx = mod; return mod; }).catch(() => { docxLibraryPromise = null; throw new Error('The Word report library could not be loaded. Check network access to jsDelivr and try again.'); }); return docxLibraryPromise; }
+$('#btn-docx').addEventListener('click', async () => {
+  if (!S.results.length) return alert('No extracted matches to include in the report.');
+  if (S.running) return alert('Please wait until extraction and verification finish before exporting the Word report.');
+  let d; try { d = await ensureDocxLibrary(); } catch (err) { log(err.message, 'error'); return alert(err.message); }
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, AlignmentType, ShadingType, BorderStyle, SimpleField, Footer, PageOrientation } = d;
+  const border = { style: BorderStyle.SINGLE, size: 4, color: 'D9E1EA' }, val = v => v == null || v === '' ? 'Needs Verification' : String(v);
+  const cell = (v, head = false, fill) => new TableCell({ shading: fill ? { fill, type: ShadingType.CLEAR } : undefined, children: [new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: val(v), bold: head, color: head ? 'FFFFFF' : '1B2430', size: head ? 14 : 13 })] })] });
+  const headers = ['Court No.', 'S. No.', 'Case Type', 'Case No.', 'Party Name', 'Counsel Name', 'Justice/Judge Name', 'Verification', 'Class', 'Source PDF page'];
+  const rowsFor = rows => rows.map(r => [val(r.courtNo), val(r.sr), val(r.caseType), val(r.caseNo), val(r.party), `${val(r.counsel)}${r.counselCanonical ? ` (matched as ${r.counselCanonical})` : ''}`, val(r.judge), r.verification === 'verified' ? 'Verified' : 'Needs Verification', val(r.classification || 'Regular'), val((r.pages || [r.pageNo]).join(', '))]);
+  const children = [new Paragraph({ heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'AHC Cause List Counsel Report', bold: true, color: '0B2A4A', size: 30 })] }), new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 180 }, children: [new TextRun({ text: 'Allahabad High Court · Developed by Adv. Yash Tyagi', color: '5D6B7C', size: 16 })] }), new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: `Source: ${val(S.file && S.file.name)} · Matches: ${S.results.length} · Verified: ${S.results.filter(r => r.verification === 'verified').length} · Needs Verification: ${S.results.filter(r => r.verification !== 'verified').length}`, size: 15 })] })];
+  const addSection = (title, rows, color) => { children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: children.length > 3, children: [new TextRun({ text: title, bold: true, color, size: 22 })] })); const groups = new Map(); rows.forEach(r => { const k = r.counselCanonical || r.counsel || 'Counsel not determined'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }); if (!groups.size) children.push(new Paragraph({ children: [new TextRun({ text: 'No records in this section.', color: '5D6B7C' })] })); for (const [k, group] of groups) { children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun({ text: k, bold: true, color })] })); children.push(new Table({ width: { size: 14100, type: WidthType.DXA }, borders: { top: border, bottom: border, left: border, right: border, insideHorizontal: border, insideVertical: border }, rows: [headers, ...rowsFor(group)].map((row, i) => new TableRow({ tableHeader: i === 0, children: row.map((v, j) => cell(v, i === 0, i === 0 ? '0B2A4A' : (j === 7 ? (v === 'Verified' ? 'E3F5EA' : 'FFF3DF') : undefined))) })) })); } };
+  addSection('Verified Matches', S.results.filter(r => r.verification === 'verified'), '1A7F4B'); addSection('Needs Verification', S.results.filter(r => r.verification !== 'verified'), 'A35D00');
+  children.push(new Paragraph({ spacing: { before: 240 }, children: [new TextRun({ text: `Completeness: ${S.processed}/${S.numPages} pages processed; ${S.failedPages.length} read failure(s); ${S.unreadablePages.length} unreadable/text-poor page(s); ${S.results.reduce((n, r) => n + (r.flags || []).filter(f => /duplicate occurrence/i.test(f)).length, 0)} duplicate occurrence(s) merged.`, color: (S.failedPages.length || S.unreadablePages.length || S.cancelled) ? 'A35D00' : '1A7F4B', size: 14 })] }));
+  const doc = new Document({ creator: 'Adv. Yash Tyagi', title: 'AHC Cause List Counsel Report', features: { updateFields: true }, sections: [{ properties: { page: { size: { orientation: PageOrientation.LANDSCAPE, width: 16838, height: 11906 }, margin: { top: 720, right: 720, bottom: 720, left: 720 } } }, footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'AHC Cause List Extractor · Page ', size: 13 }), new SimpleField('PAGE', '1')] })] }) }, children }] });
+  download(await Packer.toBlob(doc), fileBase() + '_Word_Report.docx'); log(`Word report exported with ${S.results.length} matches.`);
+});
+$('#btn-print').addEventListener('click', () => window.print());
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+$('#btn-log').addEventListener('click', () => { $('#log-section').classList.toggle('hidden'); $('#log-output').textContent = S.logLines.join('\n'); });
+$('#btn-log-close').addEventListener('click', () => $('#log-section').classList.add('hidden'));
+
+// ------------------------------------------------------------------ source viewer
+const V = { result: null, pageNo: 1, scale: 1.4 };
+async function openViewer(id) {
+  const r = S.results.find(x => x.id === id); if (!r) return;
+  V.result = r; V.pageNo = r.pages[0];
+  $('#viewer').classList.remove('hidden');
+  $('#viewer-title').textContent = `Source Page — ${r.caseNo ?? 'Case No. not determined'}`;
+  $('#viewer-sub').textContent = `Court No. ${r.courtNo ?? '?'} · Sr.No. ${r.sr ?? '?'} · ${r.judge ?? 'Judge not determined'}`;
+  $('#viewer-record').innerHTML = [['Court No.', r.courtNo], ['S.No.', r.sr], ['Case Type', r.caseType], ['Case No.', r.caseNo], ['Counsel', r.counsel + ' (' + r.counselSide + ')'], ['Judge', r.judge], ['Party', r.party], ['District', r.district], ['Status', r.status || '—'], ['PDF page(s)', r.pages.join(', ')], ['Printed page', r.pageLabel || '—'], ['Match method', r.matchMethod], ['Verification', r.verification + (r.confidence != null ? ` (${r.confidence}%)` : '')]]
+     .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v != null && v !== '' ? esc(v) : '<span class="nv">Needs Verification</span>'}</dd>`).join('');
+  $('#correction-case-type').value = r.caseType || ''; $('#correction-case-no').value = r.caseNo || ''; $('#correction-party').value = r.party || ''; $('#correction-judge').value = r.judge || '';
+  $('#viewer-checks').innerHTML = (r.checks || []).map(c => `<li class="${c.pass ? 'pass' : 'fail'}"><i class="fas ${c.pass ? 'fa-circle-check' : 'fa-circle-xmark'}"></i><span>${esc(c.name)}${c.note ? ` <em class="muted">(${esc(c.note)})</em>` : ''}</span></li>`).join('') || '<li class="muted">Not yet verified</li>';
+  $('#viewer-raw').textContent = (r.rawLines || []).join('\n');
+  await renderViewerPage();
+}
+async function renderViewerPage() {
+  const r = V.result; const p = V.pageNo;
+  $('#viewer-pageno').textContent = `PDF page ${p} / ${S.numPages}`;
+  const page = await S.pdf.getPage(p);
+  const vp = page.getViewport({ scale: V.scale });
+  const canvas = $('#viewer-canvas'); const ctx = canvas.getContext('2d');
+  canvas.width = vp.width; canvas.height = vp.height;
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  // Highlights: counsel name tokens & Sr/case tokens on this page
+  const hl = $('#viewer-highlights'); hl.innerHTML = '';
+  hl.style.width = vp.width + 'px'; hl.style.height = vp.height + 'px';
+  hl.style.left = canvas.offsetLeft + 'px'; hl.style.top = canvas.offsetTop + 'px';
+  const tc = await page.getTextContent();
+  const nameSks = E.TARGETS.map(t => t.skeletons).flat();
+  const items = tc.items.filter(i => i.str && i.str.trim());
+  // find lines (y clusters) then check windows of items in the counsel area
+  let firstTop = null;
+  const addBox = (it, cls) => { const [x, y] = vp.convertToViewportPoint(it.transform[4], it.transform[5]); const d = document.createElement('div'); d.className = 'hl ' + cls; const top = y - it.height * V.scale; d.style.left = (x - 2) + 'px'; d.style.top = top + 'px'; d.style.width = (it.width * V.scale + 4) + 'px'; d.style.height = (it.height * V.scale + 3) + 'px'; hl.appendChild(d); if (firstTop === null || top < firstTop) firstTop = top; };
+  const caseKey = r.caseNo ? r.caseNo.split(' in ')[0].replace(/\s+/g, '') : null;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const s1 = E.skeleton(it.str);
+    if (nameSks.some(k => s1.includes(k)) || E.matchName(it.str)) { addBox(it, 'hl-name'); continue; }
+    // name split across two items vertically adjacent (same x)
+    const nxt = items.find(j => j !== it && Math.abs(j.transform[4] - it.transform[4]) < 3 && it.transform[5] - j.transform[5] > 6 && it.transform[5] - j.transform[5] < 16);
+    if (nxt && E.matchName(it.str + ' ' + nxt.str)) { addBox(it, 'hl-name'); addBox(nxt, 'hl-name'); }
+    if (caseKey && it.str.replace(/\s+/g, '').replace(/-/g, '/') === caseKey.replace(/-/g, '/')) addBox(it, 'hl-entry');
+    if (r.sr != null && it.transform[4] < 100 && it.str.trim() === String(r.sr)) addBox(it, 'hl-entry');
+  }
+  page.cleanup();
+  // Scroll the viewer so the highlighted entry is visible
+  if (firstTop !== null) { const wrap = $('#viewer-canvas-wrap'); wrap.scrollTop = Math.max(0, firstTop - 120); }
+}
+$('#viewer-prev').addEventListener('click', () => { if (V.pageNo > 1) { V.pageNo--; renderViewerPage(); } });
+$('#viewer-next').addEventListener('click', () => { if (V.pageNo < S.numPages) { V.pageNo++; renderViewerPage(); } });
+$('#viewer-zoom-in').addEventListener('click', () => { V.scale = Math.min(3, V.scale + 0.2); renderViewerPage(); });
+$('#viewer-zoom-out').addEventListener('click', () => { V.scale = Math.max(0.6, V.scale - 0.2); renderViewerPage(); });
+$('#btn-save-correction').addEventListener('click', () => { const r = V.result; if (!r) return; const c = { caseType: $('#correction-case-type').value.trim(), caseNo: $('#correction-case-no').value.trim(), party: $('#correction-party').value.trim(), judge: $('#correction-judge').value.trim(), verification: 'needs-verification' }; S.manualCorrections.set(r.id, c); Object.assign(r, c); r.flags = [...new Set([...(r.flags || []), 'Manual correction applied — source verification required'])]; renderTable(); openViewer(r.id); log(`Manual correction saved for result ${r.id}; verification retained as Needs Verification.`, 'warn'); });
+document.querySelectorAll('#viewer [data-close]').forEach(el => el.addEventListener('click', () => $('#viewer').classList.add('hidden')));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#viewer').classList.add('hidden'); });
+
+initProfiles();
+log('AHC Cause List Extractor ready. Developed by Adv. Yash Tyagi.');
+
+</script>
+</body>
+</html>
